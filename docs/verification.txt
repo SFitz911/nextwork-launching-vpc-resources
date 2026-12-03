@@ -1,0 +1,32 @@
+$ PATH=/workspace/nextwork-portfolio/.venv/bin:$PATH TF_PLUGIN_CACHE_DIR=/workspace/nextwork-portfolio/tf-plugin-cache ./local-test.sh
+
+Success! The configuration is valid.
+
+Apply complete! Resources: 15 added, 0 changed, 0 destroyed.
+igw_id = "igw-428812cf723d98ee5"
+private_instance_id = "i-a93e61a6d941a979c"
+private_sg_id = "sg-cfee473509edd8dda"
+private_subnet_id = "subnet-2cb05271fa3c7d855"
+public_instance_id = "i-3633ea1b1303c1696"
+public_instance_public_ip = "54.214.42.230"
+public_subnet_id = "subnet-3e3ac3ab1ebaba0a0"
+vpc_id = "vpc-9636c7e93f1e0dd80"
+web_sg_id = "sg-93e76c07649cfb531"
+PASS: VPC CIDR is 10.0.0.0/16
+PASS: public subnet 10.0.0.0/24 in VPC
+PASS: public subnet auto-assigns public IPs
+PASS: IGW attached to VPC
+PASS: public subnet has its own route table
+PASS: default route 0.0.0.0/0 -> IGW
+PASS: SG allows HTTP 80 from anywhere
+PASS: custom NACL associated with public subnet
+PASS: private subnet 10.0.1.0/24 does not auto-assign public IPs
+PASS: private route table has NO internet route
+PASS: private NACL only admits the public subnet
+PASS: public instance in public subnet
+PASS: private instance in private subnet
+PASS: private instance has no public IP
+PASS: private SG allows SSH only from the public SG
+ALL 15 CHECKS PASSED
+
+[exit code 0]

@@ -1,0 +1,131 @@
+=== REAL AWS RUN: nextwork-launching-vpc-resources  2026-12-02 19:22 CST  region us-east-1 ===
+AMI (AL2023 latest via SSM): ami-000d209a4fc9822c4
+$ terraform init -input=false -no-color
+Initializing the backend...
+Initializing provider plugins...
+- Finding hashicorp/aws versions matching "~> 5.70"...
+- Installing hashicorp/aws v5.100.0...
+- Installed hashicorp/aws v5.100.0 (signed by HashiCorp)
+Terraform has created a lock file .terraform.lock.hcl to record the provider
+selections it made above. Include this file in your version control repository
+so that Terraform can guarantee to make the same selections by default when
+you run "terraform init" in the future.
+Terraform has been successfully initialized!
+$ terraform apply -auto-approve -input=false -no-color -var ami_id=ami-000d209a4fc9822c4 -var project_tag=nextwork-launching-vpc-resources
+aws_vpc.nextwork: Creating...
+aws_vpc.nextwork: Creation complete after 12s [id=vpc-08e85d683c17ed3cf]
+aws_subnet.private: Creating...
+aws_subnet.public: Creating...
+aws_security_group.web: Creating...
+aws_internet_gateway.igw: Creating...
+aws_route_table.private: Creating...
+aws_internet_gateway.igw: Creation complete after 0s [id=igw-039c96e8eff795247]
+aws_route_table.public: Creating...
+aws_route_table.private: Creation complete after 0s [id=rtb-0eb30b8e3cc5a47b3]
+aws_subnet.private: Creation complete after 1s [id=subnet-07528eed1a2998180]
+aws_route_table_association.private: Creating...
+aws_network_acl.private: Creating...
+aws_route_table_association.private: Creation complete after 0s [id=rtbassoc-002197ee701c9c6a1]
+aws_network_acl.private: Creation complete after 0s [id=acl-0f24a65997020d880]
+aws_route_table.public: Creation complete after 2s [id=rtb-0ec4753d69e3d7e5e]
+aws_security_group.web: Creation complete after 3s [id=sg-0dd5a503dfd7325ca]
+aws_security_group.private: Creating...
+aws_vpc_security_group_ingress_rule.web_ssh: Creating...
+aws_vpc_security_group_ingress_rule.web_ssh: Creation complete after 0s [id=sgr-03d39b1e363be7b1a]
+aws_security_group.private: Creation complete after 2s [id=sg-0c4846c7d96873420]
+aws_instance.private: Creating...
+aws_subnet.public: Creation complete after 11s [id=subnet-063f2b43f8e2e571e]
+aws_network_acl.public: Creating...
+aws_route_table_association.public: Creating...
+aws_instance.public: Creating...
+aws_route_table_association.public: Creation complete after 1s [id=rtbassoc-05008404669e0a2a0]
+aws_network_acl.public: Creation complete after 1s [id=acl-02b2add113070decd]
+aws_instance.private: Creation complete after 14s [id=i-065889aae026288d3]
+aws_instance.public: Creation complete after 13s [id=i-032a57840f2fc4d60]
+Apply complete! Resources: 15 added, 0 changed, 0 destroyed.
+Outputs:
+igw_id = "igw-039c96e8eff795247"
+private_instance_id = "i-065889aae026288d3"
+private_sg_id = "sg-0c4846c7d96873420"
+private_subnet_id = "subnet-07528eed1a2998180"
+public_instance_id = "i-032a57840f2fc4d60"
+public_instance_public_ip = "100.54.36.5"
+public_subnet_id = "subnet-063f2b43f8e2e571e"
+vpc_id = "vpc-08e85d683c17ed3cf"
+web_sg_id = "sg-0dd5a503dfd7325ca"
+$ terraform output -no-color
+igw_id = "igw-039c96e8eff795247"
+private_instance_id = "i-065889aae026288d3"
+private_sg_id = "sg-0c4846c7d96873420"
+private_subnet_id = "subnet-07528eed1a2998180"
+public_instance_id = "i-032a57840f2fc4d60"
+public_instance_public_ip = "100.54.36.5"
+public_subnet_id = "subnet-063f2b43f8e2e571e"
+vpc_id = "vpc-08e85d683c17ed3cf"
+web_sg_id = "sg-0dd5a503dfd7325ca"
+$ python3 checks.py
+PASS: VPC CIDR is 10.0.0.0/16
+PASS: public subnet 10.0.0.0/24 in VPC
+PASS: public subnet auto-assigns public IPs
+PASS: IGW attached to VPC
+PASS: public subnet has its own route table
+PASS: default route 0.0.0.0/0 -> IGW
+PASS: SG allows HTTP 80 from anywhere
+PASS: custom NACL associated with public subnet
+PASS: private subnet 10.0.1.0/24 does not auto-assign public IPs
+PASS: private route table has NO internet route
+PASS: private NACL only admits the public subnet
+PASS: public instance in public subnet
+PASS: private instance in private subnet
+PASS: private instance has no public IP
+PASS: private SG allows SSH only from the public SG
+ALL 15 CHECKS PASSED
+$ ./real-extra.sh
+--- instances (state, subnet, public IP)
+-------------------------------------------------------------------------------------------------
+|                                       DescribeInstances                                       |
++--------------------------+----------+----------------------------+-------------+--------------+
+|  NextWork Public Server  |  running |  subnet-063f2b43f8e2e571e  |  10.0.0.141 |  100.54.36.5 |
+|  NextWork Private Server |  running |  subnet-07528eed1a2998180  |  10.0.1.159 |  none        |
++--------------------------+----------+----------------------------+-------------+--------------+
+--- ssh into NextWork Public Server
+hello from ip-10-0-0-141.ec2.internal / "Amazon Linux 2023.12.20261127"
+curl https://example.com -> HTTP 200
+=== checks finished 19:24 CST ===
+=== TEARDOWN 2026-12-02 19:24 CST ===
+$ terraform destroy -auto-approve -input=false -no-color -var ami_id=ami-000d209a4fc9822c4 -var project_tag=nextwork-launching-vpc-resources
+aws_route_table_association.public: Destroying... [id=rtbassoc-05008404669e0a2a0]
+aws_network_acl.private: Destroying... [id=acl-0f24a65997020d880]
+aws_vpc_security_group_ingress_rule.web_ssh: Destroying... [id=sgr-03d39b1e363be7b1a]
+aws_route_table_association.private: Destroying... [id=rtbassoc-002197ee701c9c6a1]
+aws_instance.public: Destroying... [id=i-032a57840f2fc4d60]
+aws_network_acl.public: Destroying... [id=acl-02b2add113070decd]
+aws_instance.private: Destroying... [id=i-065889aae026288d3]
+aws_route_table_association.public: Destruction complete after 0s
+aws_route_table_association.private: Destruction complete after 0s
+aws_route_table.public: Destroying... [id=rtb-0ec4753d69e3d7e5e]
+aws_route_table.private: Destroying... [id=rtb-0eb30b8e3cc5a47b3]
+aws_vpc_security_group_ingress_rule.web_ssh: Destruction complete after 0s
+aws_network_acl.private: Destruction complete after 0s
+aws_network_acl.public: Destruction complete after 0s
+aws_route_table.public: Destruction complete after 1s
+aws_internet_gateway.igw: Destroying... [id=igw-039c96e8eff795247]
+aws_route_table.private: Destruction complete after 1s
+aws_internet_gateway.igw: Destruction complete after 17s
+aws_instance.private: Destruction complete after 30s
+aws_instance.public: Destruction complete after 30s
+aws_subnet.public: Destroying... [id=subnet-063f2b43f8e2e571e]
+aws_subnet.private: Destroying... [id=subnet-07528eed1a2998180]
+aws_security_group.private: Destroying... [id=sg-0c4846c7d96873420]
+aws_subnet.private: Destruction complete after 1s
+aws_subnet.public: Destruction complete after 1s
+aws_security_group.private: Destruction complete after 1s
+aws_security_group.web: Destroying... [id=sg-0dd5a503dfd7325ca]
+aws_security_group.web: Destruction complete after 1s
+aws_vpc.nextwork: Destroying... [id=vpc-08e85d683c17ed3cf]
+aws_vpc.nextwork: Destruction complete after 0s
+Destroy complete! Resources: 15 destroyed.
+$ terraform state list   (should be empty)
+$ aws resourcegroupstaggingapi get-resources --tag-filters Key=Project,Values=nextwork-launching-vpc-resources
+arn:aws:ec2:us-east-1:<ACCOUNT_ID>:instance/i-032a57840f2fc4d60	arn:aws:ec2:us-east-1:<ACCOUNT_ID>:instance/i-065889aae026288d3	arn:aws:ec2:us-east-1:<ACCOUNT_ID>:volume/vol-09c2c702803583c08	arn:aws:ec2:us-east-1:<ACCOUNT_ID>:security-group-rule/sgr-03d39b1e363be7b1a	arn:aws:ec2:us-east-1:<ACCOUNT_ID>:volume/vol-05235bd6b33c617ef
+(empty output = nothing tagged for this project is left; tagging API may lag a few minutes for just-deleted items)
